@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ServiceController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -23,3 +25,5 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
 require __DIR__.'/auth.php';
 
 Route::get('services',[ServiceController::class , 'index']);
+Route::get('projects', [ProjectController::class , 'index']);
+Route::get('reviews', [ReviewController::class , 'index']);

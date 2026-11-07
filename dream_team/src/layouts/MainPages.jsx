@@ -4,7 +4,7 @@ import Services from '../pages/Services'
 import AboutUs from '../pages/AboutUs'
 import Contact from '../pages/Contact'
 import Projects from '../pages/Projects'
-// import Reviews from '../pages/Reviews'
+import Reviews from '../pages/Reviews'
 
 
 function MainPages() {
@@ -26,9 +26,9 @@ function MainPages() {
         <section id="contact" className="min-h-screen scroll-mt-24  mx-5 md:mx-65">
           <Contact />
         </section>
-        {/* <section id="reviews" className="min-h-screen scroll-mt-24  mx-5 md:mx-65">
+        <section id="reviews" className="min-h-screen scroll-mt-24  mx-5 md:mx-65">
           <Reviews />
-        </section> */}
+        </section>
       </main>
     </div>
   )
