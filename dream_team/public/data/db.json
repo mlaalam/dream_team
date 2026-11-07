@@ -221,5 +221,34 @@
       "demoUrl": "https://orvanica.com",
       "technologies": ["Shopify", "Liquid", "SEO", "Responsive"]
     }
+  ],
+  "reviews": [
+    {
+      "id": 1,
+      "name": "Michael Miller",
+      "role": "E-commerce Founder",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80",
+      "rating": 5,
+      "date": "Oct 02, 2026",
+      "comment": "Exceptional service from Maarrach LLC! They delivered our full-stack application ahead of schedule and the design quality is outstanding."
+    },
+    {
+      "id": 2,
+      "name": "Sarah Jenkins",
+      "role": "Marketing Manager",
+      "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80",
+      "rating": 5,
+      "date": "Sep 28, 2026",
+      "comment": "Super professional team. The custom features they integrated into our platform saved us dozens of hours every week."
+    },
+    {
+      "id": 3,
+      "name": "David Smith",
+      "role": "CEO at TechStart",
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80",
+      "rating": 4,
+      "date": "Sep 15, 2026",
+      "comment": "Great experience working together. Good communication and fast delivery times on all subscription tasks."
+    }
   ]
 }

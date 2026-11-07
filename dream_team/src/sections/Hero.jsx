@@ -1,7 +1,8 @@
-import React from "react";
-import hero from "../assets/images/hero.webp";
+import React, { useState } from "react";
+import hero from "../assets/images/heroM.webp";
 
 function Hero() {
+  const [showChat , setShowChat] = useState(false)
   return (
     <section className="w-full bg-[#0A0C10] py-8 sm:py-12 md:py-16 lg:py-20 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -22,7 +23,7 @@ function Hero() {
                 href="/#services"
                 className="inline-flex items-center justify-center px-8 py-3.5 bg-[#D5EF69] text-[#0A0C10] text-sm font-bold rounded-full hover:bg-white transition-all duration-300 w-full sm:w-auto text-center cursor-pointer shadow-lg shadow-[#d5ef69]/10"
               >
-                View Our Plans
+                View Our Services
               </a>
               <a
                 href="/#contact"

@@ -1,5 +1,5 @@
 import React from 'react';
-import aboutImage from '../assets/images/hero.webp';
+import aboutImage from '../assets/images/heroM.webp';
 
 export default function AboutSection() {
   return (

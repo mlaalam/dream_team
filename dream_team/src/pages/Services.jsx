@@ -1,16 +1,16 @@
 import React from 'react'
-import ServiceCard from '../components/ServiceCard'
 import ServicesSection from '../sections/ServicesSection'
+
+// import Reviews from './Reviews'
 
 
 function Services() {
   return (
     <div>
-      {/* <ServiceCard />*/}
-      <ServicesSection /> 
-      
+
+      <ServicesSection />
+      {/* <Reviews />   */}
     </div>
   )
 }
-
 export default Services

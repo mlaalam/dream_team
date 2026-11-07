@@ -50,7 +50,7 @@ export default function PricingSection({ service, isOpen, onClose }) {
 
         {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch pt-4">
-          {service.pricing?.map((subPlan, index) => {
+          {service.pricings?.map((subPlan, index) => {
             const isFeatured = subPlan.isPopular || index === 1;
 
             return (
@@ -97,7 +97,28 @@ export default function PricingSection({ service, isOpen, onClose }) {
                       {subPlan.currency || "USD/mo"}
                     </span>
                   </div>
-
+                    {subPlan.deliveryTime && (
+                    <div
+                      className={`flex items-center gap-2 text-xs font-semibold mb-6 ${
+                        isFeatured ? "text-[#0A0C10]/90" : "text-[#D5EF69]"
+                      }`}
+                    >
+                      <svg
+                        className="w-4 h-4 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                      <span>Delivery: {subPlan.deliveryTime}</span>
+                    </div>
+                  )}
                   {/* Features List */}
                   <ul className="space-y-3.5 mb-8">
                     {subPlan.details?.map((detail, dIndex) => (
@@ -126,20 +147,34 @@ export default function PricingSection({ service, isOpen, onClose }) {
                   )}
 
                   {/* Direct Action Button */}
+                  <div className="flex flex-col sm:flex-row items-center gap-3 mt-6">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      // Ma-dir walo daba hna
+                    }}
+                    className="w-full py-3.5 px-4 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-[#D5EF69] text-[#0A0C10] hover:bg-white"
+                  >
+                    Choose Plan
+                  </button>
+
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleSelectPlan(subPlan);
                     }}
-                    className={`w-full py-3.5 px-6 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                    
+                    className={`w-full py-3.5 px-4 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                       isFeatured
-                        ? "bg-[#0A0C10] text-white hover:bg-black"
+                        ? "bg-[#0A0C10]/10 border border-[#0A0C10] text-[#0A0C10] hover:bg-[#0A0C10]/20"
                         : "bg-transparent border border-gray-700 text-white hover:border-gray-500 hover:bg-white/5"
                     }`}
                   >
-                    Choose Plan
+                    Contact Us
                   </button>
+                </div>
                 </div>
               </div>
             );

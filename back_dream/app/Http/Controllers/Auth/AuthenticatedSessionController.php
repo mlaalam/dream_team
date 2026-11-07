@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+
+class AuthenticatedSessionController extends Controller
+{
+    /**
+     * Handle an incoming authentication request.
+     */
+    public function store(LoginRequest $request): JsonResponse
+      {
+          $user = User::where('email', $request->email)->first();
+
+          if (! $user) {
+              throw ValidationException::withMessages([
+                  'email' => [$request->messages()['invalid']], 
+              ]);
+          }
+
+          if (! Hash::check($request->password, $user->password)) {
+              throw ValidationException::withMessages([
+                  'password' => [$request->messages()['invalid']],
+              ]);
+          }
+          $token = $user->createToken('auth_token')->plainTextToken;
+          
+          return response()->json([
+              'accessToken' => $token,
+              'user' => $user,
+          ]);
+      }
+
+    /**
+     * Destroy an authenticated session.
+     */
+    public function destroy(Request $request): Response
+    {
+        Auth::guard('web')->logout();
+
+        $request->session()->invalidate();
+
+        $request->session()->regenerateToken();
+
+        return response()->noContent();
+    }
+}

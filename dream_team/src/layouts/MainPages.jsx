@@ -3,8 +3,8 @@ import Home from '../pages/Home'
 import Services from '../pages/Services'
 import AboutUs from '../pages/AboutUs'
 import Contact from '../pages/Contact'
-import Pricing from '../pages/Pricing'
 import Projects from '../pages/Projects'
+// import Reviews from '../pages/Reviews'
 
 
 function MainPages() {
@@ -14,9 +14,9 @@ function MainPages() {
         <section id="home" className="min-h-screen scroll-mt-24">
           <Home />
         </section>
-        <section id="services" className="min-h-screen scroll-mt-24">
+        {/* <section id="services" className="min-h-screen scroll-mt-24">
           <Services />
-        </section>
+        </section> */}
         <section id="pricing" className="min-h-screen scroll-mt-24">
           <Projects />
         </section>
@@ -26,6 +26,9 @@ function MainPages() {
         <section id="contact" className="min-h-screen scroll-mt-24  mx-5 md:mx-65">
           <Contact />
         </section>
+        {/* <section id="reviews" className="min-h-screen scroll-mt-24  mx-5 md:mx-65">
+          <Reviews />
+        </section> */}
       </main>
     </div>
   )

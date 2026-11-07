@@ -1,26 +1,11 @@
-import { useState, useEffect } from "react";
-import { fetchDataServices } from "../services/servicesApi";
+import { useState } from "react";
+import { useGetServiceQuery } from "../redux/services/servicesApi";
 import PricingSection from "./PricingSection";
 
 export default function ServicesSection() {
-  const [services, setServices] = useState([]);
+  const { data , isLoading, error } = useGetServiceQuery();
   const [selectedService, setSelectedService] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const getServices = async () => {
-      try {
-        const data = await fetchDataServices();
-        setServices(data || []);
-      } catch (err) {
-        console.error("Failed to load services:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    getServices();
-  }, []);
 
   const handleOpenModal = (service) => {
     setSelectedService(service);
@@ -31,15 +16,17 @@ export default function ServicesSection() {
     setIsModalOpen(false);
     setSelectedService(null);
   };
-
-  if (loading) {
+  const services = Array.isArray(data) ? data : (data?.data || []);
+  if (isLoading) {
     return (
       <div className="flex justify-center items-center min-h-[400px]">
         <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#D5EF69]"></div>
       </div>
     );
   }
-
+  if (error) {
+    return <div className="text-red-400 text-center">Failed to load services.</div>;
+  }
   return (
     <section className="px-4 sm:px-6 lg:px-8 py-20 bg-[#0A0C10]">
       <div className="max-w-7xl mx-auto text-center">
