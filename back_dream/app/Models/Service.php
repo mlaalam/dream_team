@@ -15,10 +15,15 @@ class Service extends Model
         'plan',
         'image',
         'currency',
+        'client_id',
     ];
 
     public function pricings()
     {
         return $this->hasMany(Pricing::class);
+    }
+
+    public function likes(){
+      return $this->hasMany(ServiceLike::class, 'service_id');
     }
 }

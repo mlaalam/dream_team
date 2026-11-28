@@ -43,4 +43,19 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+
+    public function likeServices(){
+      return $this->belongsToMany(
+        Service::class,
+        'service_likes',
+        'client_id',
+        'service_id'
+      );
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 }

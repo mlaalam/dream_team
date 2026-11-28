@@ -28,4 +28,9 @@ class Pricing extends Model
     {
         return $this->belongsTo(Service::class);
     }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 }

@@ -1,11 +1,20 @@
-import { useState } from "react";
-import { useGetServiceQuery } from "../redux/services/servicesApi";
+import { useState, useEffect } from "react";
+import { FaHeart, FaRegHeart } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import {
+  useGetServiceQuery,
+  useLikeServiceMutation,
+  useUnlikeServiceMutation,
+  useGetLikedServicesQuery,
+} from "../redux/services/servicesApi";
 import PricingSection from "./PricingSection";
 
 export default function ServicesSection() {
-  const { data , isLoading, error } = useGetServiceQuery();
+  const { data, isLoading, error } = useGetServiceQuery();
   const [selectedService, setSelectedService] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [likeService] = useLikeServiceMutation();
+  const [unlikeService] = useUnlikeServiceMutation();
 
   const handleOpenModal = (service) => {
     setSelectedService(service);
@@ -16,7 +25,63 @@ export default function ServicesSection() {
     setIsModalOpen(false);
     setSelectedService(null);
   };
+
+  const [favorites, setFavorites] = useState([]);
+  const navigate = useNavigate();
+
+  const isAuthenticated = Boolean(localStorage.getItem("token"));
+
+  const { data: likedData } = useGetLikedServicesQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setFavorites([]);
+      return;
+    }
+
+    const list = Array.isArray(likedData)
+      ? likedData
+      : (likedData?.data || likedData?.services || []);
+
+    if (Array.isArray(list)) {
+      const ids = list
+        .map((item) => item.service_id ?? item.id)
+        .filter((val) => val !== undefined && val !== null);
+      setFavorites(ids);
+    }
+  }, [likedData, isAuthenticated]);
+
+  const toggleFavorite = async (id) => {
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
+
+    const isAlreadyLiked = favorites.includes(id);
+
+    setFavorites((prev) =>
+      prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
+    );
+
+    try {
+      if (isAlreadyLiked) {
+        await unlikeService(id).unwrap();
+      } else {
+        await likeService(id).unwrap();
+      }
+    } catch (err) {
+      // request failed: put the heart back
+      setFavorites((prev) =>
+        prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
+      );
+      console.error("Like failed:", err);
+    }
+  };
+
   const services = Array.isArray(data) ? data : (data?.data || []);
+
   if (isLoading) {
     return (
       <div className="flex justify-center items-center min-h-[400px]">
@@ -24,9 +89,11 @@ export default function ServicesSection() {
       </div>
     );
   }
+
   if (error) {
     return <div className="text-red-400 text-center">Failed to load services.</div>;
   }
+
   return (
     <section className="px-4 sm:px-6 lg:px-8 py-20 bg-[#0A0C10]">
       <div className="max-w-7xl mx-auto text-center">
@@ -62,6 +129,20 @@ export default function ServicesSection() {
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#131C22] via-[#131C22]/30 to-transparent"></div>
+
+                    {/* NEW: Heart Button */}
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(service.id || index)}
+                      aria-label="Add to favorites"
+                      className="absolute top-4 left-4 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-[#0A0C10]/70 backdrop-blur-sm border border-gray-700 text-white hover:border-[#D5EF69] hover:scale-110 transition-all duration-300 cursor-pointer"
+                    >
+                      {favorites.includes(service.id || index) ? (
+                        <FaHeart className="w-4 h-4 text-red-500" />
+                      ) : (
+                        <FaRegHeart className="w-4 h-4" />
+                      )}
+                    </button>
 
                     {/* Popular Badge */}
                     {isPopular && (

@@ -1,24 +1,25 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
+import { useCheckoutPlanMutation } from "../redux/services/servicesApi";
 
 export default function PricingSection({ service, isOpen, onClose }) {
   const navigate = useNavigate();
+  const [checkoutPlan, { isLoading }] = useCheckoutPlanMutation();
 
   if (!isOpen || !service) return null;
 
-  const handleSelectPlan = (subPlan) => {
-    const packageData = {
-      service: service.title || service.plan,
-      type: subPlan.type,
-      price: `$${subPlan.price} ${subPlan.currency || "USD/mo"}`,
-    };
+  const handleChoosePlan = async (subPlan) => {
+    if (!localStorage.getItem("token")) {
+    localStorage.setItem("pendingCheckoutPlanId", String(subPlan.id));
+    navigate("/login");
+    return;
+  }
 
-    localStorage.setItem("selectedPackage", JSON.stringify(packageData));
-
-    window.dispatchEvent(new Event("selectedPackageUpdated"));
-
-    onClose();
-    navigate("/#contact");
+    try {
+      const { url } = await checkoutPlan(subPlan.id).unwrap();
+      window.location.href = url;
+    } catch (err) {
+      console.error("Checkout failed:", err);
+    }
   };
 
   return (
@@ -56,7 +57,7 @@ export default function PricingSection({ service, isOpen, onClose }) {
             return (
               <div
                 key={index}
-                onClick={() => handleSelectPlan(subPlan)}
+                onClick={() => handleChoosePlan(subPlan)}
                 className={`relative cursor-pointer rounded-3xl p-7 flex flex-col justify-between transition-all duration-300 ${
                   isFeatured
                     ? "bg-[#D5EF69] text-[#0A0C10] shadow-xl md:-translate-y-2 hover:scale-[1.02]"
@@ -146,33 +147,14 @@ export default function PricingSection({ service, isOpen, onClose }) {
                     </p>
                   )}
 
-                  {/* Direct Action Button */}
                   <div className="flex flex-col sm:flex-row items-center gap-3 mt-6">
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      // Ma-dir walo daba hna
-                    }}
+                    onClick={() => handleChoosePlan(subPlan)}
+                    disabled={isLoading}
                     className="w-full py-3.5 px-4 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-[#D5EF69] text-[#0A0C10] hover:bg-white"
                   >
-                    Choose Plan
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleSelectPlan(subPlan);
-                    }}
-                    
-                    className={`w-full py-3.5 px-4 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                      isFeatured
-                        ? "bg-[#0A0C10]/10 border border-[#0A0C10] text-[#0A0C10] hover:bg-[#0A0C10]/20"
-                        : "bg-transparent border border-gray-700 text-white hover:border-gray-500 hover:bg-white/5"
-                    }`}
-                  >
-                    Contact Us
+                    {isLoading ? "Redirecting..." : "Choose Plan"}
                   </button>
                 </div>
                 </div>

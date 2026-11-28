@@ -1,12 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import logo from '../../assets/images/logo.jpg';
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { FaRegHeart } from "react-icons/fa"; // NEW
 import { useLogoutMutation } from "../../redux/services/auth";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false); // NEW
   const [token, setToken] = useState(localStorage.getItem('token'));
-  
+  const profileRef = useRef(null); // NEW
+
   const navigate = useNavigate();
   const location = useLocation();
   const [logout] = useLogoutMutation();
@@ -14,7 +17,19 @@ const Navbar = () => {
   // Kolma t-bedlat l-location, n-t-2akkado men token
   useEffect(() => {
     setToken(localStorage.getItem('token'));
+    setIsProfileOpen(false); // NEW: close dropdown on page change
   }, [location]);
+
+  // NEW: close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setIsProfileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -32,6 +47,7 @@ const Navbar = () => {
     } finally {
       localStorage.removeItem('token');
       setToken(null);
+      setIsProfileOpen(false);
       closeMenu();
       navigate('/login');
     }
@@ -90,14 +106,19 @@ const Navbar = () => {
           {/* Desktop Auth Actions */}
           <div className="hidden md:flex items-center gap-3">
             {token ? (
-              <div className="flex items-center gap-3">
-                {/* Profile Button */}
-                <Link
-                  to="/profile"
+              /* NEW: relative wrapper for the dropdown */
+              <div className="relative" ref={profileRef}>
+                {/* Profile Button (now toggles the dropdown) */}
+                <button
+                  type="button"
+                  onClick={() => setIsProfileOpen((prev) => !prev)}
+                  aria-haspopup="menu"
+                  aria-expanded={isProfileOpen}
                   className="
                     inline-flex
                     items-center
                     justify-center
+                    gap-2
                     px-5
                     py-2.5
                     bg-transparent
@@ -111,50 +132,95 @@ const Navbar = () => {
                     hover:text-[#D5EF69]
                     transition-all
                     duration-300
-                  "
-                >
-                  <svg 
-                    xmlns="http://www.w3.org/2000/svg" 
-                    className="w-4 h-4" 
-                    fill="none" 
-                    viewBox="0 0 24 24" 
-                    stroke="currentColor" 
-                    strokeWidth="2"
-                  >
-                    <path 
-                      strokeLinecap="round" 
-                      strokeLinejoin="round" 
-                      d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" 
-                    />
-                  </svg>
-                  Profile
-                </Link>
-
-                {/* Logout Button */}
-                <button
-                  onClick={handleLogout}
-                  className="
-                    inline-flex
-                    items-center
-                    justify-center
-                    px-5
-                    py-2.5
-                    bg-red-500/10
-                    border
-                    border-red-500/30
-                    text-red-400
-                    text-sm
-                    font-semibold
-                    rounded-full
-                    hover:bg-red-500
-                    hover:text-white
-                    transition-all
-                    duration-300
                     cursor-pointer
                   "
                 >
-                  Logout
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                  Profile
+                  {/* NEW: small arrow */}
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className={`w-3 h-3 transition-transform duration-300 ${isProfileOpen ? "rotate-180" : ""}`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
                 </button>
+
+                {/* NEW: Dropdown */}
+                {isProfileOpen && (
+                  <div className="absolute right-0 mt-2 w-56 bg-[#172326] border border-gray-700 rounded-2xl shadow-xl overflow-hidden z-50">
+                    <Link
+                      to="/profile"
+                      onClick={() => setIsProfileOpen(false)}
+                      className="flex items-center gap-3 px-5 py-3 text-sm text-white/90 hover:bg-white/5 hover:text-[#D5EF69] transition-colors duration-300"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="w-4 h-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                      Profile
+                    </Link>
+
+                    <Link
+                      to="/favorites"
+                      onClick={() => setIsProfileOpen(false)}
+                      className="flex items-center gap-3 px-5 py-3 text-sm text-white/90 hover:bg-white/5 hover:text-[#D5EF69] transition-colors duration-300"
+                    >
+                      <FaRegHeart className="w-4 h-4" />
+                      Favorite Services
+                    </Link>
+
+                    <div className="border-t border-gray-700"></div>
+
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-3 px-5 py-3 text-sm text-red-400 hover:bg-red-500 hover:text-white transition-colors duration-300 cursor-pointer"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="w-4 h-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                        />
+                      </svg>
+                      Logout
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <>
@@ -292,22 +358,53 @@ const Navbar = () => {
                       duration-300
                     "
                   >
-                    <svg 
-                      xmlns="http://www.w3.org/2000/svg" 
-                      className="w-4 h-4" 
-                      fill="none" 
-                      viewBox="0 0 24 24" 
-                      stroke="currentColor" 
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="w-4 h-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
                       strokeWidth="2"
                     >
-                      <path 
-                        strokeLinecap="round" 
-                        strokeLinejoin="round" 
-                        d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" 
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                       />
                     </svg>
                     Profile
                   </Link>
+
+                  {/* NEW: Favorite Services (mobile) */}
+                  <Link
+                    to="/favorites"
+                    onClick={closeMenu}
+                    className="
+                      w-full
+                      inline-flex
+                      items-center
+                      justify-center
+                      gap-2
+                      px-5
+                      py-2.5
+                      bg-transparent
+                      border
+                      border-gray-700
+                      text-white
+                      text-center
+                      text-sm
+                      font-semibold
+                      rounded-full
+                      hover:border-[#D5EF69]
+                      hover:text-[#D5EF69]
+                      transition-all
+                      duration-300
+                    "
+                  >
+                    <FaRegHeart className="w-4 h-4" />
+                    Favorite Services
+                  </Link>
+
                   <button
                     onClick={handleLogout}
                     className="

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ServiceController;
@@ -27,3 +29,14 @@ require __DIR__.'/auth.php';
 Route::get('services',[ServiceController::class , 'index']);
 Route::get('projects', [ProjectController::class , 'index']);
 Route::get('reviews', [ReviewController::class , 'index']);
+Route::post('reviews', [ReviewController::class , 'store']);
+Route::put('reviews', [ReviewController::class , 'update']);
+Route::delete('reviews', [ReviewController::class , 'destroy']);
+Route::post('/payments/stripe/webhook', [PaymentController::class, 'webhook']);
+
+Route::middleware('auth:sanctum')->group(function () {
+  Route::get('services/like',[ProfileController::class , 'index']);
+  Route::post('/services/{service}/like', [ServiceController::class, 'like']);
+  Route::delete('/services/{service}/like', [ServiceController::class, 'unlike']);
+  Route::post('/plans/{plan}/checkout', [PaymentController::class, 'checkout']);
+});

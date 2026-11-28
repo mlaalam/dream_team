@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Service;
 use App\Http\Requests\StoreServiceRequest;
 use App\Http\Requests\UpdateServiceRequest;
+use App\Models\User;
 use App\Services\ServiceManager;
+use Request;
 
 class ServiceController extends Controller
 {
@@ -27,7 +29,32 @@ class ServiceController extends Controller
               'data' => $services
           ], 200);
       }
+      
+      public function like($serviceId)
+      {
+          $service = Service::findOrFail($serviceId);
 
+          $service->likes()->firstOrCreate([
+              'client_id' => auth()->id(),
+          ]);
+
+          return response()->json([
+              'message' => 'Service liked successfully',
+          ]);
+      }
+
+      public function unlike($serviceId)
+      {
+          $service = Service::findOrFail($serviceId);
+
+          $service->likes()
+              ->where('client_id', auth()->id())
+              ->delete();
+
+          return response()->json([
+              'message' => 'Service unliked successfully',
+          ]);
+      }
     /**
      * Store a newly created resource in storage.
      */

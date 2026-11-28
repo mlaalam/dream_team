@@ -10,10 +10,7 @@ export const projectApi = createApi({
     getProjects: builder.query({
       query: () => '/projects',
     }),
-    getReviews: builder.query({
-      query: () => '/reviews',
-    })
   })
 })
 
-export const { useGetProjectsQuery , useGetReviewsQuery } = projectApi
+export const { useGetProjectsQuery } = projectApi

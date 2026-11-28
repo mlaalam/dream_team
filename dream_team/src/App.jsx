@@ -19,6 +19,7 @@ import ProtectedRoute from './layouts/ProtectedRoute'
 import Profile from './components/client/Profile'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
+import FavoriteServices from './components/client/FavoriteServices'
 
 function App() {
 const [showChat , setShowChat] = useState(false)
@@ -36,6 +37,7 @@ const [showChat , setShowChat] = useState(false)
         </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<Profile />} />
+          <Route path="/favorites" element={<FavoriteServices />} />
         </Route>
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms-of-use" element={<TermsOfUse />} />
